@@ -1,0 +1,1286 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="A premium full-stack integration showcase of Python FastAPI and React.js, working with the Fake Store API." />
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- React & ReactDOM (CDN) -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    
+    <!-- Babel Standalone for runtime JSX compilation -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <title>NexCart POC | React & Python Integration</title>
+
+    <style>
+      :root {
+        --bg-dark: #090a0f;
+        --bg-card: rgba(17, 18, 27, 0.7);
+        --bg-card-hover: rgba(25, 27, 40, 0.85);
+        
+        --color-primary: #6366f1;
+        --color-primary-glow: rgba(99, 102, 241, 0.15);
+        --color-secondary: #06b6d4;
+        --color-accent: #a855f7;
+        
+        --text-main: #f3f4f6;
+        --text-muted: #9ca3af;
+        --text-dark: #4b5563;
+        
+        --border-subtle: rgba(255, 255, 255, 0.06);
+        --border-focus: rgba(99, 102, 241, 0.4);
+        
+        --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.2);
+        --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.3);
+        --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.4);
+        --shadow-glow: 0 0 20px rgba(99, 102, 241, 0.25);
+        
+        --radius-sm: 8px;
+        --radius-md: 12px;
+        --radius-lg: 20px;
+        
+        --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        --transition-normal: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        
+        --font-family-title: 'Plus Jakarta Sans', sans-serif;
+        --font-family-body: 'Outfit', sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background-color: var(--bg-dark);
+        background-image: 
+          radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.1) 0px, transparent 50%),
+          radial-gradient(at 100% 100%, rgba(6, 182, 212, 0.1) 0px, transparent 50%),
+          radial-gradient(at 50% 50%, rgba(168, 85, 247, 0.05) 0px, transparent 50%);
+        background-attachment: fixed;
+        color: var(--text-main);
+        font-family: var(--font-family-body);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      h1, h2, h3, h4, h5, h6 {
+        font-family: var(--font-family-title);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      /* Animations */
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      @keyframes spinner {
+        to { transform: rotate(360deg); }
+      }
+
+      .animate-fade-in {
+        animation: fadeIn var(--transition-normal) forwards;
+      }
+
+      /* Layout Utilities */
+      .app-container {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+
+      .main-content {
+        flex-grow: 1;
+        max-width: 1280px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 2rem 1.5rem;
+      }
+
+      /* Auth / Login Page styles */
+      .auth-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: calc(100vh - 120px);
+        padding: 1.5rem;
+      }
+
+      .auth-card {
+        background: var(--bg-card);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 3rem 2.5rem;
+        width: 100%;
+        max-width: 460px;
+        box-shadow: var(--shadow-lg);
+        animation: fadeIn var(--transition-normal) forwards;
+      }
+
+      .auth-header {
+        text-align: center;
+        margin-bottom: 2.5rem;
+      }
+
+      .auth-logo {
+        font-size: 2.2rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 0.5rem;
+      }
+
+      .auth-subtitle {
+        color: var(--text-muted);
+        font-size: 0.95rem;
+      }
+
+      /* Forms & Fields */
+      .form-group {
+        margin-bottom: 1.5rem;
+      }
+
+      .form-label {
+        display: block;
+        font-family: var(--font-family-title);
+        font-weight: 500;
+        font-size: 0.9rem;
+        margin-bottom: 0.5rem;
+        color: var(--text-main);
+      }
+
+      .form-control {
+        width: 100%;
+        padding: 0.85rem 1rem;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-sm);
+        color: var(--text-main);
+        font-family: var(--font-family-body);
+        font-size: 0.95rem;
+        transition: var(--transition-fast);
+      }
+
+      .form-control:focus {
+        outline: none;
+        border-color: var(--color-primary);
+        background: rgba(255, 255, 255, 0.05);
+        box-shadow: 0 0 0 3px var(--color-primary-glow);
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.85rem 1.5rem;
+        font-family: var(--font-family-title);
+        font-weight: 600;
+        font-size: 0.95rem;
+        border-radius: var(--radius-sm);
+        border: none;
+        cursor: pointer;
+        transition: var(--transition-fast);
+        text-decoration: none;
+        gap: 0.5rem;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, var(--color-primary), #4f46e5);
+        color: #fff;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+      }
+
+      .btn-primary:active {
+        transform: translateY(0);
+      }
+
+      .btn-block {
+        width: 100%;
+      }
+
+      .btn-secondary {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-main);
+      }
+
+      .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+      }
+
+      .btn-danger {
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.2);
+        color: #f87171;
+      }
+
+      .btn-danger:hover {
+        background: #ef4444;
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        transform: translateY(-2px);
+      }
+
+      /* Info Banner for Test Login */
+      .test-info-box {
+        background: rgba(99, 102, 241, 0.07);
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        border-radius: var(--radius-sm);
+        padding: 1rem;
+        margin-top: 1.5rem;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+      }
+
+      .test-info-box code {
+        color: var(--color-secondary);
+        font-weight: 600;
+        background: rgba(255, 255, 255, 0.05);
+        padding: 0.1rem 0.3rem;
+        border-radius: 4px;
+      }
+
+      /* Navbar */
+      .navbar {
+        background: rgba(10, 11, 16, 0.8);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-bottom: 1px solid var(--border-subtle);
+        padding: 1.2rem 2rem;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+
+      .navbar-container {
+        max-width: 1280px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .navbar-brand {
+        font-size: 1.5rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .navbar-user {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+      }
+
+      .user-badge {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        background: rgba(255, 255, 255, 0.03);
+        padding: 0.4rem 0.8rem;
+        border-radius: 50px;
+        border: 1px solid var(--border-subtle);
+      }
+
+      .user-avatar {
+        width: 20px;
+        height: 20px;
+        background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+        border-radius: 50%;
+      }
+
+      /* Products Header Dashboard */
+      .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        gap: 1.5rem;
+      }
+
+      .dashboard-title-group h2 {
+        font-size: 1.8rem;
+        margin-bottom: 0.25rem;
+      }
+
+      .dashboard-title-group p {
+        color: var(--text-muted);
+        font-size: 0.95rem;
+      }
+
+      /* Grid Layout */
+      .products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3rem;
+      }
+
+      /* Card Styling */
+      .product-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        transition: var(--transition-normal);
+        cursor: pointer;
+        height: 100%;
+      }
+
+      .product-card:hover {
+        transform: translateY(-6px);
+        background: var(--bg-card-hover);
+        border-color: rgba(255, 255, 255, 0.12);
+        box-shadow: var(--shadow-md), 0 10px 30px rgba(99, 102, 241, 0.05);
+      }
+
+      .product-image-container {
+        position: relative;
+        height: 220px;
+        background: #fff;
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+
+      .product-image {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        transition: var(--transition-normal);
+      }
+
+      .product-card:hover .product-image {
+        transform: scale(1.06);
+      }
+
+      .category-tag {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        background: rgba(10, 11, 16, 0.75);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        color: var(--color-secondary);
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        padding: 0.35rem 0.75rem;
+        border-radius: 50px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .product-details {
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+      }
+
+      .product-title {
+        font-size: 1.05rem;
+        line-height: 1.4;
+        margin-bottom: 0.75rem;
+        color: var(--text-main);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        height: 2.8rem;
+      }
+
+      .product-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: auto;
+      }
+
+      .product-price {
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: var(--color-secondary);
+      }
+
+      .product-rating {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        font-size: 0.85rem;
+        color: #fbbf24;
+      }
+
+      /* Detail View */
+      .back-btn-wrapper {
+        margin-bottom: 2rem;
+      }
+
+      .detail-layout {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 3rem;
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 3rem;
+        box-shadow: var(--shadow-md);
+        margin-bottom: 3rem;
+        animation: fadeIn var(--transition-normal) forwards;
+      }
+
+      @media (min-width: 768px) {
+        .detail-layout {
+          grid-template-columns: 4fr 6fr;
+        }
+      }
+
+      .detail-image-box {
+        background: #fff;
+        border-radius: var(--radius-md);
+        padding: 2.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 380px;
+      }
+
+      .detail-image {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+      }
+
+      .detail-info {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .detail-category {
+        color: var(--color-primary);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        margin-bottom: 0.5rem;
+      }
+
+      .detail-title {
+        font-size: 2.2rem;
+        line-height: 1.25;
+        margin-bottom: 1.2rem;
+      }
+
+      .detail-rating-row {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+        font-size: 0.95rem;
+        color: var(--text-muted);
+      }
+
+      .detail-stars {
+        color: #fbbf24;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        font-weight: 600;
+      }
+
+      .detail-divider {
+        height: 1px;
+        background: var(--border-subtle);
+        margin: 1.5rem 0;
+      }
+
+      .detail-price {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: var(--color-secondary);
+        margin-bottom: 1.5rem;
+      }
+
+      .detail-description {
+        color: var(--text-muted);
+        line-height: 1.6;
+        margin-bottom: 2rem;
+        font-size: 1.05rem;
+      }
+
+      .detail-actions {
+        display: flex;
+        gap: 1rem;
+      }
+
+      /* Modal / Add Form Styles */
+      .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(5, 5, 8, 0.85);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        padding: 1.5rem;
+      }
+
+      .modal-content {
+        background: #11121b;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 2.5rem;
+        width: 100%;
+        max-width: 580px;
+        box-shadow: var(--shadow-lg), var(--shadow-glow);
+        position: relative;
+        animation: fadeIn var(--transition-fast) forwards;
+      }
+
+      .modal-title {
+        font-size: 1.6rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 1rem;
+        margin-top: 2rem;
+      }
+
+      /* Loading/Error states */
+      .loading-spinner {
+        display: inline-block;
+        width: 2.5rem;
+        height: 2.5rem;
+        border: 3px solid rgba(99, 102, 241, 0.1);
+        border-radius: 50%;
+        border-top-color: var(--color-primary);
+        animation: spinner 0.8s linear infinite;
+      }
+
+      .loading-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 300px;
+        gap: 1rem;
+      }
+
+      .error-container {
+        background: rgba(239, 68, 68, 0.05);
+        border: 1px solid rgba(239, 68, 68, 0.15);
+        color: #f87171;
+        padding: 1.25rem;
+        border-radius: var(--radius-md);
+        margin-bottom: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .error-title {
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      /* Toast Alerts */
+      .toast {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        background: #11121b;
+        border-left: 4px solid var(--color-primary);
+        box-shadow: var(--shadow-lg);
+        padding: 1rem 1.5rem;
+        border-radius: 4px;
+        z-index: 1001;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        animation: fadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .toast-success {
+        border-left-color: #10b981;
+      }
+
+      .toast-error {
+        border-left-color: #ef4444;
+      }
+
+      /* Empty Dashboard State */
+      .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: var(--bg-card);
+        border-radius: var(--radius-md);
+        border: 1px dashed rgba(255, 255, 255, 0.08);
+      }
+
+      .empty-state h3 {
+        font-size: 1.3rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .empty-state p {
+        color: var(--text-muted);
+        margin-bottom: 1.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <!-- React App logic (JSX processed by Babel) -->
+    <script type="text/babel">
+      const { useState, useEffect } = React;
+
+      const API_BASE_URL = '/api';
+
+      function getAuthHeaders() {
+        const token = localStorage.getItem('nexcart_token');
+        return token ? { 'Authorization': `Bearer ${token}` } : {};
+      }
+
+      async function handleResponse(response) {
+        if (!response.ok) {
+          let errorMessage = `Request failed with status ${response.status}`;
+          try {
+            const errorData = await response.json();
+            errorMessage = errorData.detail || errorMessage;
+          } catch (e) {}
+          throw new Error(errorMessage);
+        }
+        return response.json();
+      }
+
+      const api = {
+        async login(username, password) {
+          const response = await fetch(`${API_BASE_URL}/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+          });
+          const data = await handleResponse(response);
+          if (data.token) {
+            localStorage.setItem('nexcart_token', data.token);
+            localStorage.setItem('nexcart_username', username);
+          }
+          return data;
+        },
+        logout() {
+          localStorage.removeItem('nexcart_token');
+          localStorage.removeItem('nexcart_username');
+        },
+        isAuthenticated() {
+          return !!localStorage.getItem('nexcart_token');
+        },
+        getUsername() {
+          return localStorage.getItem('nexcart_username') || 'Guest';
+        },
+        async fetchProducts() {
+          const response = await fetch(`${API_BASE_URL}/products`, {
+            headers: { ...getAuthHeaders() }
+          });
+          return handleResponse(response);
+        },
+        async fetchProductDetail(id) {
+          const response = await fetch(`${API_BASE_URL}/products/${id}`, {
+            headers: { ...getAuthHeaders() }
+          });
+          return handleResponse(response);
+        },
+        async createProduct(product) {
+          const response = await fetch(`${API_BASE_URL}/products`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              ...getAuthHeaders()
+            },
+            body: JSON.stringify(product)
+          });
+          return handleResponse(response);
+        },
+        async deleteProduct(id) {
+          const response = await fetch(`${API_BASE_URL}/products/${id}`, {
+            method: 'DELETE',
+            headers: { ...getAuthHeaders() }
+          });
+          return handleResponse(response);
+        }
+      };
+
+      function App() {
+        const [isAuthenticated, setIsAuthenticated] = useState(api.isAuthenticated());
+        const [username, setUsername] = useState(api.getUsername());
+        const [currentView, setCurrentView] = useState('dashboard');
+        const [selectedProductId, setSelectedProductId] = useState(null);
+        
+        const [products, setProducts] = useState([]);
+        const [selectedProduct, setSelectedProduct] = useState(null);
+        const [categories] = useState(['All', 'electronics', 'jewelery', "men's clothing", "women's clothing"]);
+        const [selectedCategory, setSelectedCategory] = useState('All');
+        
+        const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+        const [newProduct, setNewProduct] = useState({
+          title: '',
+          price: '',
+          description: '',
+          category: 'electronics',
+          image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&q=80&w=600'
+        });
+        
+        const [isLoading, setIsLoading] = useState(false);
+        const [error, setError] = useState(null);
+        const [toast, setToast] = useState(null);
+
+        const showToast = (message, type = 'success') => {
+          setToast({ message, type });
+          setTimeout(() => setToast(null), 3500);
+        };
+
+        useEffect(() => {
+          if (isAuthenticated) {
+            loadProducts();
+          }
+        }, [isAuthenticated]);
+
+        useEffect(() => {
+          if (currentView === 'detail' && selectedProductId) {
+            loadProductDetail(selectedProductId);
+          }
+        }, [currentView, selectedProductId]);
+
+        const loadProducts = async () => {
+          setIsLoading(true);
+          setError(null);
+          try {
+            const data = await api.fetchProducts();
+            setProducts(data);
+          } catch (err) {
+            setError(`Failed to load products: ${err.message}`);
+            showToast(err.message, 'error');
+          } finally {
+            setIsLoading(false);
+          }
+        };
+
+        const loadProductDetail = async (id) => {
+          setIsLoading(true);
+          setError(null);
+          try {
+            const data = await api.fetchProductDetail(id);
+            setSelectedProduct(data);
+          } catch (err) {
+            setError(`Failed to retrieve product details: ${err.message}`);
+            showToast(err.message, 'error');
+            setCurrentView('dashboard');
+          } finally {
+            setIsLoading(false);
+          }
+        };
+
+        const handleLogin = async (usernameInput, passwordInput) => {
+          setIsLoading(true);
+          setError(null);
+          try {
+            await api.login(usernameInput, passwordInput);
+            setIsAuthenticated(true);
+            setUsername(api.getUsername());
+            showToast('Logged in successfully! Welcome back.');
+          } catch (err) {
+            setError(err.message);
+            showToast(err.message, 'error');
+          } finally {
+            setIsLoading(false);
+          }
+        };
+
+        const handleLogout = () => {
+          api.logout();
+          setIsAuthenticated(false);
+          setUsername('Guest');
+          setProducts([]);
+          setSelectedProduct(null);
+          setCurrentView('dashboard');
+          showToast('Logged out successfully. See you next time!');
+        };
+
+        const handleCreateProduct = async (e) => {
+          e.preventDefault();
+          if (!newProduct.title || !newProduct.price) {
+            showToast('Please fill in title and price', 'error');
+            return;
+          }
+
+          setIsLoading(true);
+          try {
+            const created = await api.createProduct({
+              ...newProduct,
+              price: parseFloat(newProduct.price)
+            });
+            setProducts([created, ...products]);
+            setIsAddModalOpen(false);
+            setNewProduct({
+              title: '',
+              price: '',
+              description: '',
+              category: 'electronics',
+              image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&q=80&w=600'
+            });
+            showToast('Product added successfully!');
+          } catch (err) {
+            showToast(`Creation failed: ${err.message}`, 'error');
+          } finally {
+            setIsLoading(false);
+          }
+        };
+
+        const handleDeleteProduct = async (id, e) => {
+          if (e) e.stopPropagation();
+          if (!window.confirm('Are you sure you want to delete this product?')) return;
+
+          setIsLoading(true);
+          try {
+            await api.deleteProduct(id);
+            setProducts(products.filter(p => p.id !== id));
+            showToast('Product deleted successfully.');
+            if (currentView === 'detail') {
+              setCurrentView('dashboard');
+              setSelectedProduct(null);
+            }
+          } catch (err) {
+            showToast(`Deletion failed: ${err.message}`, 'error');
+          } finally {
+            setIsLoading(false);
+          }
+        };
+
+        const filteredProducts = selectedCategory === 'All' 
+          ? products 
+          : products.filter(p => p.category.toLowerCase() === selectedCategory.toLowerCase());
+
+        if (!isAuthenticated) {
+          return (
+            <div className="app-container">
+              <LoginView onLogin={handleLogin} isLoading={isLoading} error={error} />
+              {toast && <Toast message={toast.message} type={toast.type} />}
+            </div>
+          );
+        }
+
+        return (
+          <div className="app-container">
+            <nav className="navbar">
+              <div className="navbar-container">
+                <div className="navbar-brand" onClick={() => { setCurrentView('dashboard'); setSelectedProduct(null); }}>
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                    <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <path d="M16 10a4 4 0 0 1-8 0"></path>
+                  </svg>
+                  <span>NexCart POC</span>
+                </div>
+                <div className="navbar-user">
+                  <span className="user-badge">
+                    <span className="user-avatar"></span>
+                    {username}
+                  </span>
+                  <button className="btn btn-secondary" onClick={handleLogout} style={{ padding: '0.45rem 1rem', fontSize: '0.85rem' }}>
+                    Logout
+                  </button>
+                </div>
+              </div>
+            </nav>
+
+            <main className="main-content">
+              {currentView === 'dashboard' ? (
+                <div className="animate-fade-in">
+                  <div className="dashboard-header">
+                    <div className="dashboard-title-group">
+                      <h2>Product Catalog</h2>
+                      <p>Manage store items and view synced listings.</p>
+                    </div>
+                    <button className="btn btn-primary" id="btn-add-product" onClick={() => setIsAddModalOpen(true)}>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" style={{ marginRight: '4px' }}>
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                      </svg>
+                      Add Product
+                    </button>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: '0.75rem', marginBottom: '2rem', overflowX: 'auto', paddingBottom: '0.5rem' }}>
+                    {categories.map(cat => (
+                      <button
+                        key={cat}
+                        onClick={() => setSelectedCategory(cat)}
+                        className={`btn ${selectedCategory === cat ? 'btn-primary' : 'btn-secondary'}`}
+                        style={{ textTransform: 'capitalize', padding: '0.5rem 1.25rem', fontSize: '0.85rem' }}
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+
+                  {isLoading && products.length === 0 ? (
+                    <LoadingSpinner />
+                  ) : filteredProducts.length === 0 ? (
+                    <div className="empty-state">
+                      <h3>No Products Found</h3>
+                      <p>There are no products available in the "{selectedCategory}" category.</p>
+                      {selectedCategory !== 'All' && (
+                        <button className="btn btn-primary" onClick={() => setSelectedCategory('All')}>Clear Filter</button>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="products-grid">
+                      {filteredProducts.map(prod => (
+                        <div 
+                          key={prod.id} 
+                          className="product-card" 
+                          onClick={() => {
+                            setSelectedProductId(prod.id);
+                            setCurrentView('detail');
+                          }}
+                        >
+                          <div className="product-image-container">
+                            <img src={prod.image} alt={prod.title} className="product-image" loading="lazy" />
+                            <span className="category-tag">{prod.category}</span>
+                          </div>
+                          <div className="product-details">
+                            <h3 className="product-title" title={prod.title}>{prod.title}</h3>
+                            <div className="product-meta">
+                              <span className="product-price">${prod.price.toFixed(2)}</span>
+                              {prod.rating && (
+                                <div className="product-rating">
+                                  <span style={{ color: '#fbbf24' }}>★</span>
+                                  <span>{prod.rating.rate} ({prod.rating.count})</span>
+                                </div>
+                              )}
+                            </div>
+                            
+                            <div style={{ marginTop: '1.25rem', display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
+                              <button 
+                                className="btn btn-secondary btn-view-detail" 
+                                style={{ padding: '0.35rem 0.75rem', fontSize: '0.8rem' }}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setSelectedProductId(prod.id);
+                                  setCurrentView('detail');
+                                }}
+                              >
+                                View Detail
+                              </button>
+                              <button 
+                                className="btn btn-danger btn-delete-product" 
+                                style={{ padding: '0.35rem 0.75rem', fontSize: '0.8rem' }}
+                                onClick={(e) => handleDeleteProduct(prod.id, e)}
+                              >
+                                Delete
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="animate-fade-in">
+                  <div className="back-btn-wrapper">
+                    <button className="btn btn-secondary btn-back-dashboard" onClick={() => { setCurrentView('dashboard'); setSelectedProduct(null); }}>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" style={{ marginRight: '6px' }}>
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                      </svg>
+                      Back to Listings
+                    </button>
+                  </div>
+                  
+                  {isLoading && !selectedProduct ? (
+                    <LoadingSpinner />
+                  ) : selectedProduct ? (
+                    <div className="detail-layout">
+                      <div className="detail-image-box">
+                        <img src={selectedProduct.image} alt={selectedProduct.title} className="detail-image" />
+                      </div>
+                      <div className="detail-info">
+                        <span className="detail-category">{selectedProduct.category}</span>
+                        <h1 className="detail-title">{selectedProduct.title}</h1>
+                        
+                        {selectedProduct.rating && (
+                          <div className="detail-rating-row">
+                            <div className="detail-stars">
+                              <span>★</span>
+                              <span>{selectedProduct.rating.rate}</span>
+                            </div>
+                            <span>Based on {selectedProduct.rating.count} reviews</span>
+                          </div>
+                        )}
+                        
+                        <div className="detail-divider"></div>
+                        
+                        <div className="detail-price">${selectedProduct.price.toFixed(2)}</div>
+                        
+                        <p className="detail-description">{selectedProduct.description}</p>
+                        
+                        <div className="detail-actions">
+                          <button className="btn btn-danger btn-detail-remove" onClick={() => handleDeleteProduct(selectedProduct.id)}>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ marginRight: '4px' }}>
+                              <polyline points="3 6 5 6 21 6"></polyline>
+                              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                            </svg>
+                            Remove Product
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="error-container">
+                      <span className="error-title">Detail Load Error</span>
+                      <span>The details for this product could not be resolved. It might have been deleted.</span>
+                    </div>
+                  )}
+                </div>
+              )}
+            </main>
+
+            <footer style={{ borderTop: '1px solid var(--border-subtle)', padding: '2rem 1rem', textAlign: 'center', color: 'var(--text-dark)', fontSize: '0.85rem', marginTop: 'auto' }}>
+              <p>© 2026 NexCart Integration Layer. Powered by FastAPI and React.</p>
+            </footer>
+
+            {isAddModalOpen && (
+              <div className="modal-overlay" onClick={() => setIsAddModalOpen(false)}>
+                <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+                  <h3 className="modal-title">New Catalog Product</h3>
+                  <form onSubmit={handleCreateProduct}>
+                    <div className="form-group">
+                      <label className="form-label">Product Title</label>
+                      <input 
+                        type="text" 
+                        className="form-control" 
+                        id="new-product-title"
+                        placeholder="e.g. Leather Jacket" 
+                        value={newProduct.title}
+                        onChange={(e) => setNewProduct({ ...newProduct, title: e.target.value })}
+                        required
+                      />
+                    </div>
+                    
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                      <div className="form-group">
+                        <label className="form-label">Price ($)</label>
+                        <input 
+                          type="number" 
+                          step="0.01" 
+                          className="form-control" 
+                          id="new-product-price"
+                          placeholder="e.g. 59.99" 
+                          value={newProduct.price}
+                          onChange={(e) => setNewProduct({ ...newProduct, price: e.target.value })}
+                          required
+                        />
+                      </div>
+                      <div className="form-group">
+                        <label className="form-label">Category</label>
+                        <select 
+                          className="form-control" 
+                          value={newProduct.category}
+                          onChange={(e) => setNewProduct({ ...newProduct, category: e.target.value })}
+                          style={{ background: '#1c1d29' }}
+                        >
+                          <option value="electronics">Electronics</option>
+                          <option value="jewelery">Jewelery</option>
+                          <option value="men's clothing">Men's Clothing</option>
+                          <option value="women's clothing">Women's Clothing</option>
+                        </select>
+                      </div>
+                    </div>
+                    
+                    <div className="form-group">
+                      <label className="form-label">Image URL</label>
+                      <input 
+                        type="url" 
+                        className="form-control" 
+                        value={newProduct.image}
+                        onChange={(e) => setNewProduct({ ...newProduct, image: e.target.value })}
+                        required
+                      />
+                    </div>
+
+                    <div className="form-group">
+                      <label className="form-label">Description</label>
+                      <textarea 
+                        className="form-control" 
+                        rows="4" 
+                        placeholder="Brief description of the product items..."
+                        value={newProduct.description}
+                        onChange={(e) => setNewProduct({ ...newProduct, description: e.target.value })}
+                      ></textarea>
+                    </div>
+
+                    <div className="modal-footer">
+                      <button type="button" className="btn btn-secondary" onClick={() => setIsAddModalOpen(false)}>
+                        Cancel
+                      </button>
+                      <button type="submit" className="btn btn-primary" id="btn-save-product" disabled={isLoading}>
+                        {isLoading ? 'Creating...' : 'Save Product'}
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            )}
+
+            {toast && <Toast message={toast.message} type={toast.type} />}
+          </div>
+        );
+      }
+
+      function LoginView({ onLogin, isLoading, error }) {
+        const [usernameInput, setUsernameInput] = useState('mor_2314');
+        const [passwordInput, setPasswordInput] = useState('83r5^_');
+
+        const handleSubmit = (e) => {
+          e.preventDefault();
+          onLogin(usernameInput, passwordInput);
+        };
+
+        return (
+          <div className="auth-wrapper">
+            <div className="auth-card">
+              <div className="auth-header">
+                <div className="auth-logo">NexCart</div>
+                <p className="auth-subtitle">Full Stack Integration Dashboard</p>
+              </div>
+              
+              {error && (
+                <div className="error-container">
+                  <span className="error-title">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                      <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon>
+                      <line x1="12" y1="8" x2="12" y2="12"></line>
+                      <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                    Sign In Failed
+                  </span>
+                  <span style={{ fontSize: '0.85rem' }}>{error}</span>
+                </div>
+              )}
+
+              <form onSubmit={handleSubmit}>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="username">Username</label>
+                  <input 
+                    id="username"
+                    type="text" 
+                    className="form-control"
+                    value={usernameInput}
+                    onChange={(e) => setUsernameInput(e.target.value)}
+                    placeholder="Enter mock username"
+                    required 
+                  />
+                </div>
+                
+                <div className="form-group" style={{ marginBottom: '2rem' }}>
+                  <label className="form-label" htmlFor="password">Password</label>
+                  <input 
+                    id="password"
+                    type="password" 
+                    className="form-control"
+                    value={passwordInput}
+                    onChange={(e) => setPasswordInput(e.target.value)}
+                    placeholder="Enter mock password"
+                    required 
+                  />
+                </div>
+
+                <button type="submit" id="btn-login" className="btn btn-primary btn-block" disabled={isLoading}>
+                  {isLoading ? 'Verifying Profile...' : 'Authenticate'}
+                </button>
+              </form>
+
+              <div className="test-info-box">
+                <div style={{ fontWeight: 600, marginBottom: '0.25rem', color: 'var(--text-main)' }}>Demo Credentials:</div>
+                <div>Username: <code>mor_2314</code></div>
+                <div>Password: <code>83r5^_</code></div>
+                <div style={{ marginTop: '0.5rem', fontSize: '0.8rem', fontStyle: 'italic' }}>
+                  Uses Fake Store API database of mock users.
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      function LoadingSpinner() {
+        return (
+          <div className="loading-container">
+            <div className="loading-spinner"></div>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Retrieving live ledger...</p>
+          </div>
+        );
+      }
+
+      function Toast({ message, type }) {
+        const isError = type === 'error';
+        return (
+          <div className={`toast ${isError ? 'toast-error' : 'toast-success'}`}>
+            <span style={{ color: isError ? '#ef4444' : '#10b981', fontWeight: 600 }}>
+              {isError ? '✕' : '✓'}
+            </span>
+            <span>{message}</span>
+          </div>
+        );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(<App />);
+    </script>
+  </body>
+</html>
